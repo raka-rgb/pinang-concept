@@ -3,6 +3,7 @@ import { boutiques, sizeChart, TODAY, type Category, type Measurements, type Ord
 import { bestSize, daysTo, fitFor, freeSizes, isFree, priceFor, rentalWindow, rp, rpShort, tgl } from './logic';
 import { go, useStore } from './store';
 import { Garment, Icon, Stars } from './ui';
+import { CountUp } from './count';
 
 const CATS: Category[] = ['Kebaya', 'Beskap', 'Jas', 'Gaun', 'Busana adat'];
 const boutique = (id: string) => boutiques.find((b) => b.id === id)!;
@@ -100,9 +101,11 @@ export function Home() {
       <Top right={<a className="icon-btn" href="#/app/saved" aria-label="Tersimpan"><Icon n="heart" /></a>} />
       <section className="pad">
         <p className="hello">Halo, {profile.name}</p>
-        <a className="event-card" href="#/app/profile">
-          <div><span className="tiny-cap">Acaramu</span><b>{tgl(profile.eventDate, { day: true })}</b><span>{days} hari lagi · {profile.city}</span></div>
-          <span className="event-days"><b>{days}</b>hari</span>
+        <a className="event-card" href="#/app/profile" aria-label={`Acaramu: ${tgl(profile.eventDate, { day: true })} di ${profile.city}, ${days} hari lagi. Ubah di Profil.`}>
+          <img className="ev-couple" src={`${import.meta.env.BASE_URL}characters/couple-wedding.png`} alt="" width={89} height={156} />
+          <span className="ev-label">Acaramu</span>
+          <span className="ev-days"><b><CountUp text={String(days)} ms={1100} /></b> hari lagi</span>
+          <span className="ev-date">{tgl(profile.eventDate, { day: true })}<br />{profile.city}</span>
         </a>
         <a className="search-pill" href="#/app/search"><Icon n="search" s={18} />Cari kebaya, beskap, jas…</a>
       </section>
@@ -135,7 +138,7 @@ function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {
       <div className="pcard-body">
         <span className="tiny muted">{p.category} · {p.tradition}</span>
         <b className="pcard-name">{p.name}</b>
-        <span className="pcard-price">Sewa {rpShort(p.rent)}{p.buy ? <span className="muted"> · beli {rpShort(p.buy)}</span> : null}</span>
+        <span className="pcard-price">Sewa {rpShort(p.rent)}{p.buy ? <span className="muted"> · bisa dibeli</span> : null}</span>
         {sizes.length ? <span className="avail ok">{rec ? `Ukuran ${rec} pas untukmu` : `Tersedia: ${sizes.join(', ')}`}</span> : <span className="avail no">Penuh di tanggalmu</span>}
       </div>
     </a>
@@ -253,7 +256,7 @@ export function Checkout({ id, size, mode }: { id: string; size: Size; mode: 're
         <div className="success pad"><span className="ok-ring"><Icon n="check" s={34} /></span><h1 className="onb-h sm">Pesanan dikonfirmasi</h1>
           <p className="onb-p">{p.name} ukuran {size} sudah dikunci untuk {tgl(db.profile.eventDate)}. {boutique(p.boutiqueId).name} melihat pesananmu sekarang.</p>
           {mode === 'rent' && <div className="callout good"><Icon n="calendar" s={16} /><span>Fitting {tgl(w.fitting, { day: true })}. Kami ingatkan H-1.</span></div>}
-          <a className="cta" href={`#/app/order/${done}`}>Lihat pesanan</a><a className="ghost" href="#/seller/calendar">Lihat dari sisi butik →</a></div>
+          <a className="cta" href={`#/app/order/${done}`}>Lihat pesanan</a><a className="ghost" href="#/seller/calendar">Lihat dari sisi butik <Icon n="right" s={16} /></a></div>
       </ShopperShell>
     );
   }
@@ -272,7 +275,7 @@ export function Checkout({ id, size, mode }: { id: string; size: Size; mode: 're
         {!stillFree && <div className="callout bad"><Icon n="alert" s={16} /><span>Ukuran ini baru saja dipesan orang lain. Pilih ukuran lain.</span></div>}
       </div>
       <div className="sticky-cta"><div><span className="tiny muted">Total</span><b>{rp(price.payNow)}</b></div>
-        <button className="cta" disabled={!agree || !stillFree} onClick={() => { act({ type: 'PLACE_ORDER', productId: p.id, size, mode }); setDone(`o${db.seq + 1}`); }}>Bayar</button></div>
+        <button className="cta" disabled={!agree || !stillFree} onClick={() => { act({ type: 'PLACE_ORDER', productId: p.id, size, mode }); setDone(`o${db.seq + 1}`); }}>{!stillFree ? 'Ukuran ini sudah dipesan' : !agree ? 'Centang persetujuan dulu' : 'Bayar'}</button></div>
     </ShopperShell>
   );
 }
@@ -311,7 +314,7 @@ export function OrderDetail({ id }: { id: string }) {
         {o.mode === 'rent' && <section><h2 className="sec-h sm">Deposit</h2>{o.status === 'returned' || o.status === 'refunded'
           ? <dl className="price"><div><dt>Deposit</dt><dd>{rp(o.deposit)}</dd></div>{!!o.deduction && <div><dt>Potongan ({o.condition === 'stain' ? 'noda' : o.condition === 'damage' ? 'kerusakan' : 'keterlambatan'})</dt><dd>−{rp(o.deduction)}</dd></div>}<div className="total"><dt>{o.status === 'refunded' ? 'Sudah dikembalikan' : 'Akan dikembalikan'}</dt><dd>{rp(o.refund ?? o.deposit)}</dd></div></dl>
           : <p className="small muted">{rp(o.deposit)} ditahan butik dan kembali setelah busana dicek pada {tgl(o.returnBy, { day: true, year: false })}.</p>}</section>}
-        <div className="callout"><Icon n="phone" s={16} /><span>Ada pertanyaan soal ukuran? Chat {boutique(p.boutiqueId).name} langsung dari pesanan ini.</span></div>
+        <div className="callout"><Icon n="phone" s={16} /><span>Ada pertanyaan soal ukuran? Hubungi {boutique(p.boutiqueId).name} lewat nomor di halaman butik. (Chat dalam aplikasi belum ada di konsep ini.)</span></div>
       </div>
     </ShopperShell>
   );

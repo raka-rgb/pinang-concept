@@ -69,7 +69,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(db)); }, [db]);
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
   const act = useCallback((a: Action, toast?: string, undoable = false) => {
-    if (toast) { const id = Date.now() + Math.random(); setToasts((t) => [...t, { id, text: toast, undo: undoable ? db : undefined }]); setTimeout(() => dismiss(id), 5000); }
+    if (toast) { const id = Date.now() + Math.random(); setToasts([{ id, text: toast, undo: undoable ? db : undefined }]); setTimeout(() => dismiss(id), 5000); }
     dispatch(a);
   }, [db, dismiss]);
   return <C.Provider value={{ db, act, toasts, dismiss }}>{children}</C.Provider>;

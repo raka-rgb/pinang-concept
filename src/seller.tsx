@@ -34,7 +34,8 @@ export function Calendar() {
   const [month, setMonth] = useState({ y: 2027, m: 1 });
   const [adding, setAdding] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
-  const items = db.products.filter((p) => p.boutiqueId === SELLER_ID);
+  const [q, setQ] = useState('');
+  const items = db.products.filter((p) => p.boutiqueId === SELLER_ID && (!q || p.name.toLowerCase().includes(q.toLowerCase())));
   const days = new Date(Date.UTC(month.y, month.m + 1, 0)).getUTCDate();
   const iso = (d: number) => `${month.y}-${String(month.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const shift = (n: number) => setMonth(({ y, m }) => { const t = new Date(Date.UTC(y, m + n, 1)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() }; });
@@ -48,13 +49,14 @@ export function Calendar() {
       <div className="cal-bar">
         <div className="month-nav"><button className="icon-btn" aria-label="Bulan sebelumnya" onClick={() => shift(-1)}><Icon n="back" /></button><b>{bulan(month.m)} {month.y}</b><button className="icon-btn" aria-label="Bulan berikutnya" onClick={() => shift(1)}><Icon n="right" /></button></div>
         <div className="legend"><span><i className="lg-app" />Dari aplikasi</span><span><i className="lg-off" />Offline (WA, walk-in)</span><span><i className="lg-buf" />Laundry 1 hari</span></div>
+        <label className="cal-search"><Icon n="search" s={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari busana" aria-label="Cari busana di kalender" /></label>
         <span className="muted small">{inMonth.length} booking bulan ini</span>
       </div>
       <div className="cal-wrap">
         <table className="cal" style={{ width: 260 + days * 36 }} aria-label={`Ketersediaan ${bulan(month.m)} ${month.y}`}>
-          <thead><tr><th className="cal-item">Busana · ukuran</th>{Array.from({ length: days }, (_, i) => { const d = iso(i + 1); const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return <th key={i} className={`${wd === 0 || wd === 6 ? 'wkend' : ''} ${d === TODAY ? 'today' : ''}`}><span>{'MSSRKJS'[wd]}</span>{i + 1}</th>; })}</tr></thead>
+          <thead><tr><th className="cal-item">Busana · ukuran</th>{Array.from({ length: days }, (_, i) => { const d = iso(i + 1); const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return <th key={i} className={`${wd === 0 || wd === 6 ? 'wkend' : ''} ${d === TODAY ? 'today' : ''}`}><span>{['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][wd]}</span>{i + 1}</th>; })}</tr></thead>
           <tbody>{rows.map(({ p, s }) => (
-            <tr key={p.id + s}><th className="cal-item" scope="row"><Garment p={p} size="thumb" /><span><b>{p.name}</b><span className="tiny muted">Ukuran {s}</span></span></th>
+            <tr key={p.id + s} className={p.sizes[0] === s ? 'grp-start' : 'grp-rest'}><th className="cal-item" scope="row">{p.sizes[0] === s ? <><Garment p={p} size="thumb" /><span><b>{p.name}</b><span className="tiny muted">Ukuran {s}</span></span></> : <span className="cal-size"><span className="sr-only">{p.name} </span>Ukuran {s}</span>}</th>
               {Array.from({ length: days }, (_, i) => {
                 const d = iso(i + 1);
                 const b = db.bookings.find((x) => x.productId === p.id && x.size === s && x.start <= d && x.end >= d);

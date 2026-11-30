@@ -26,19 +26,28 @@ export const Icon = ({ n, s = 20, className = '' }: { n: string; s?: number; cla
   <svg className={`i ${className}`} width={s} height={s} viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: paths[n] ?? '' }} />;
 
 /** Flat garment illustrations stand in for product photos. They are drawn here, so no boutique's photos are used. */
-const shapes: Record<GarmentKind, (c: string, a: string) => ReactNode> = {
-  kebaya: (c, a) => <><path d="M64 140h72l8 86H56z" fill="url(#batik)" /><path d="M70 52h60l20 8 22 68-16 6-16-42-2 48H62l-2-48-16 42-16-6 22-68z" fill={c} /><path d="M88 52l12 32 12-32" fill="none" stroke={a} strokeWidth="3" /><path d="M62 140h76" stroke={a} strokeWidth="4" /><circle cx="100" cy="98" r="3" fill={a} /><circle cx="100" cy="114" r="3" fill={a} /></>,
-  beskap: (c, a) => <><path d="M66 52h68l22 10 14 88-16 4-12-54-2 114H60l-2-114-12 54-16-4 14-88z" fill={c} /><path d="M84 52h32v10H84z" fill={a} /><path d="M84 62l36 150" stroke={a} strokeWidth="3" fill="none" />{[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={88 + i * 7.5} cy={78 + i * 30} r="3.2" fill={a} />)}<path d="M60 196h80v18H60z" fill="url(#batik)" opacity=".9" /></>,
+const shapes: Record<GarmentKind, (c: string, a: string, pid: string) => ReactNode> = {
+  kebaya: (c, a, pid) => <><path d="M64 140h72l8 86H56z" fill={`url(#${pid})`} /><path d="M70 52h60l20 8 22 68-16 6-16-42-2 48H62l-2-48-16 42-16-6 22-68z" fill={c} /><path d="M88 52l12 32 12-32" fill="none" stroke={a} strokeWidth="3" /><path d="M62 140h76" stroke={a} strokeWidth="4" /><circle cx="100" cy="98" r="3" fill={a} /><circle cx="100" cy="114" r="3" fill={a} /></>,
+  beskap: (c, a, pid) => <><path d="M66 52h68l22 10 14 88-16 4-12-54-2 114H60l-2-114-12 54-16-4 14-88z" fill={c} /><path d="M84 52h32v10H84z" fill={a} /><path d="M84 62l36 150" stroke={a} strokeWidth="3" fill="none" />{[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={88 + i * 7.5} cy={78 + i * 30} r="3.2" fill={a} />)}<path d="M60 196h80v18H60z" fill={`url(#${pid})`} opacity=".9" /></>,
   jas: (c, a) => <><path d="M66 52h68l22 10 14 92-16 4-12-56-2 110H60l-2-110-12 56-16-4 14-92z" fill={c} /><path d="M88 52 100 92l12-40z" fill={a} /><path d="M88 52 100 110 76 80zM112 52 100 110l24-30z" fill={c} stroke="rgba(0,0,0,.25)" strokeWidth="1.5" /><circle cx="100" cy="132" r="3.5" fill={a} /><circle cx="100" cy="152" r="3.5" fill={a} /><path d="M94 60l6 6 6-6-6-4z" fill="#1d1d1d" /></>,
   gaun: (c, a) => <><path d="M74 104h52l44 124H30z" fill={c} /><path d="M78 52h44l4 52H74z" fill={c} stroke={a} strokeWidth="2" /><path d="M74 104h52" stroke={a} strokeWidth="4" /><path d="M86 120 70 224M114 120l16 104M100 112v114" stroke={a} strokeOpacity=".35" strokeWidth="1.5" /><path d="M84 52l-6-14M116 52l6-14" stroke={a} strokeWidth="2.5" /></>,
-  adat: (c, a) => <><path d="M62 150h76l6 76H56z" fill="url(#batik)" /><path d="M64 56h72l44 40-16 20-28-20-2 54H66l-2-54-28 20-16-20z" fill={c} /><path d="M86 56q14 18 28 0" fill="none" stroke={a} strokeWidth="4" /><path d="M66 132h68" stroke={a} strokeWidth="6" /><path d="M62 166h76M60 190h80M58 212h84" stroke={a} strokeWidth="3" /></>,
+  adat: (c, a, pid) => <><path d="M62 150h76l6 76H56z" fill={`url(#${pid})`} /><path d="M64 56h72l44 40-16 20-28-20-2 54H66l-2-54-28 20-16-20z" fill={c} /><path d="M86 56q14 18 28 0" fill="none" stroke={a} strokeWidth="4" /><path d="M66 132h68" stroke={a} strokeWidth="6" /><path d="M62 166h76M60 190h80M58 212h84" stroke={a} strokeWidth="3" /></>,
 };
+/** A stable 0-2 variant per piece: sarong motif (lereng, parang zigzag, kawung dots) and a bodice detail. */
+const variantOf = (id: string) => [...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 3;
+const Motif = ({ v, a }: { v: number; a: string }) => v === 0 ? <path d="M0 14 14 0M-3 3l6-6M11 17l6-6" stroke={a} strokeWidth="2" />
+  : v === 1 ? <path d="M0 10 3.5 4 7 10 10.5 4 14 10" stroke={a} strokeWidth="2" fill="none" />
+  : <><circle cx="3.5" cy="3.5" r="2.4" fill={a} /><circle cx="10.5" cy="10.5" r="2.4" fill={a} /></>;
+const Detail = ({ kind, v, a }: { kind: GarmentKind; v: number; a: string }) => kind === 'kebaya' || kind === 'adat'
+  ? v === 1 ? <g fill={a} opacity=".55">{[0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4].map((c) => <circle key={r + '-' + c} cx={74 + c * 13 + (r % 2) * 6} cy={66 + r * 16} r="2" />))}</g>
+    : v === 2 ? <><rect x="62" y="128" width="76" height="10" rx="2" fill={a} /><path d="M66 133h68" stroke="rgba(255,255,255,.5)" strokeWidth="1.5" strokeDasharray="3 3" /></> : null
+  : v === 1 ? <path d="M70 66h60" stroke={a} strokeWidth="2" strokeDasharray="2 4" /> : null;
 export const Garment = ({ p, size = 'card' }: { p: Pick<Product, 'kind' | 'color' | 'accent' | 'id'>; size?: 'card' | 'hero' | 'thumb' }) => (
   <div className={`garment g-${size}`} style={{ background: `linear-gradient(160deg, ${tint(p.color, 0.55)}, ${tint(p.color, 0.8)})` }}>
     <svg viewBox="0 0 200 240" role="img" aria-label="Ilustrasi busana">
-      <defs><pattern id="batik" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill={shade(p.color)} /><path d="M0 14 14 0M-3 3l6-6M11 17l6-6" stroke={p.accent} strokeWidth="2" /><circle cx="7" cy="7" r="1.6" fill={p.accent} /></pattern></defs>
+      <defs><pattern id={`batik-${p.id}-${size}`} width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill={shade(p.color)} /><Motif v={variantOf(p.id)} a={p.accent} /><path d="M0 14 14 0M-3 3l6-6M11 17l6-6" stroke={p.accent} strokeWidth="2" /><circle cx="7" cy="7" r="1.6" fill={p.accent} /></pattern></defs>
       <path d="M100 18a7 7 0 1 1 7 7v7L58 52h84l-42-20" fill="none" stroke="#6b5a4e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      {shapes[p.kind](p.color, p.accent)}
+      {shapes[p.kind](p.color, p.accent, `batik-${p.id}-${size}`)}<Detail kind={p.kind} v={variantOf(p.id)} a={p.accent} />
     </svg>
   </div>
 );
