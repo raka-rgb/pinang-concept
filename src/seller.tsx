@@ -15,10 +15,10 @@ export function SellerShell({ tab, children }: { tab: string; children: ReactNod
         <div className="s-brand"><span className="logo-mark">p</span><b>pinang</b><small>butik</small></div>
         <div className="s-shop"><span className="bq-av">{me.name[0]}</span><div><b>{me.name}</b><span>{me.city}</span></div></div>
         <nav aria-label="Menu butik">
-          {[['calendar', 'calendar', 'Kalender ketersediaan'], ['orders', 'bag', 'Pesanan & pengembalian'], ['catalog', 'grid', 'Katalog']].map(([r, ic, l]) => (
-            <a key={r} href={`#/seller/${r}`} className={`s-nav ${tab === r ? 'on' : ''}`} aria-current={tab === r ? 'page' : undefined}><Icon n={ic} s={18} />{l}{r === 'orders' && todo > 0 && <span className="count">{todo}</span>}</a>))}
+          {[['calendar', 'calendar', 'Kalender ketersediaan', 'Kalender'], ['orders', 'bag', 'Pesanan & pengembalian', 'Pesanan'], ['catalog', 'grid', 'Katalog', 'Katalog']].map(([r, ic, l, sh]) => (
+            <a key={r} href={`#/seller/${r}`} className={`s-nav ${tab === r ? 'on' : ''}`} aria-current={tab === r ? 'page' : undefined}><Icon n={ic} s={18} /><span className="nav-long">{l}</span><span className="nav-short">{sh}</span>{r === 'orders' && todo > 0 && <span className="count">{todo}</span>}</a>))}
         </nav>
-        <a className="s-switch" href="#/app/home"><Icon n="phone" s={16} />Buka aplikasi pembeli</a>
+        <a className="s-switch" href="#/app/home"><Icon n="phone" s={16} /><span className="nav-long">Buka aplikasi pembeli</span><span className="nav-short">App pembeli</span></a>
         <p className="tiny s-foot">Concept project by Raka Ammarputra · data contoh</p>
       </aside>
       <main className="s-main" id="main">{children}</main>
@@ -53,7 +53,7 @@ export function Calendar() {
         <span className="muted small">{inMonth.length} booking bulan ini</span>
       </div>
       <div className="cal-wrap">
-        <table className="cal" style={{ width: 260 + days * 36 }} aria-label={`Ketersediaan ${bulan(month.m)} ${month.y}`}>
+        <table className="cal" style={{ width: `calc(var(--cal-item) + ${days * 36}px)` }} aria-label={`Ketersediaan ${bulan(month.m)} ${month.y}`}>
           <thead><tr><th className="cal-item">Busana · ukuran</th>{Array.from({ length: days }, (_, i) => { const d = iso(i + 1); const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return <th key={i} className={`${wd === 0 || wd === 6 ? 'wkend' : ''} ${d === TODAY ? 'today' : ''}`}><span>{['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][wd]}</span>{i + 1}</th>; })}</tr></thead>
           <tbody>{rows.map(({ p, s }) => (
             <tr key={p.id + s} className={p.sizes[0] === s ? 'grp-start' : 'grp-rest'}><th className="cal-item" scope="row">{p.sizes[0] === s ? <><Garment p={p} size="thumb" /><span><b>{p.name}</b><span className="tiny muted">Ukuran {s}</span></span></> : <span className="cal-size"><span className="sr-only">{p.name} </span>Ukuran {s}</span>}</th>

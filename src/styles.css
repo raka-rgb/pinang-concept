@@ -371,3 +371,47 @@ th.cal-item { display: flex; gap: 10px; align-items: center; } th.cal-item b { d
 
 /* Characters (ChatGPT set, Raka's cartoon style). */
 .ev-couple { width: 84px; } .success-char { height: 180px; width: auto; margin: 0 auto; animation: pop .5s var(--ease); } .empty-char { height: 150px; width: auto; }
+
+/* ---------- Responsive dashboard: on tablets and phones the sidebar becomes a top bar with the three sections as
+   scrollable pills; wide tables and the availability calendar scroll inside their cards. ---------- */
+:root { --cal-item: 260px; }
+.cal .cal-item { width: var(--cal-item); min-width: var(--cal-item); }
+@media (max-width: 1000px) {
+  .seller { display: block; min-width: 0; padding: 10px; }
+  .s-side { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 18px; }
+  .s-brand { flex: 1; padding: 0; } .s-shop, .s-foot { display: none; }
+  .s-switch { margin: 0; padding: 0 12px; min-height: 40px; }
+  .s-side nav { display: flex; gap: 6px; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .s-nav { flex: none; height: 40px; }
+  .s-main { padding-bottom: 16px; }
+  .s-main::after { content: "Concept project by Raka Ammarputra · data contoh"; font-size: 12px; color: var(--muted); padding: 0 4px; }
+  .s-card { overflow-x: auto; } .s-table { min-width: 640px; }
+}
+@media (max-width: 640px) {
+  :root { --cal-item: 172px; }
+  .s-switch span, .s-switch { font-size: 12px; }
+  .s-head { flex-direction: column; align-items: flex-start; padding: 16px 18px; border-radius: 18px; }
+  .s-head h1 { font-size: 24px; }
+  .cal-bar { flex-wrap: wrap; gap: 12px; padding: 12px; border-radius: 18px; }
+  .month-nav b { min-width: 0; font-size: 18px; flex: 1; } .month-nav { width: 100%; justify-content: space-between; }
+  .legend { flex-wrap: wrap; gap: 8px 14px; font-size: 12px; }
+  .cal-search { margin-left: 0; width: 100%; } .cal-search input { width: auto; flex: 1; min-width: 0; }
+  .cal-item { padding: 6px 8px !important; } .cal th.cal-item .g-thumb { width: 28px; height: 34px; } .cal-size { padding-left: 36px; }
+  .cal-wrap, .s-card, .cat-card { border-radius: 16px; }
+  .s-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .s-tabs button { flex: none; padding: 0 14px; }
+  .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+.nav-short { display: none; }
+@media (max-width: 1000px) {
+  .s-brand { order: 1; } .s-switch { order: 2; } .s-side nav { order: 3; }
+}
+@media (max-width: 640px) {
+  .nav-long { display: none; } .nav-short { display: inline; }
+  .s-side nav { overflow: visible; } .s-nav { flex: 1; justify-content: center; padding: 0 10px; }
+  .legend { width: 100%; }
+}
+@media (max-width: 640px) { .cal th.cal-item > span { min-width: 0; } .cal th.cal-item b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; } }
+@media (max-width: 640px) { .s-table td, .s-table th { white-space: nowrap; } .s-table td b { white-space: nowrap; } }
+@media (max-width: 640px) { .s-tabs button { height: 40px; } .s-nav .count { font-size: 12px; } }
+@media (max-width: 640px) { .s-nav { padding: 0 8px; gap: 6px; font-size: 13px; } .s-side nav { gap: 4px; } }
+@media (max-width: 640px) { .s-side { position: static; } }
