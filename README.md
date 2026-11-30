@@ -7,7 +7,7 @@
 
 Pinang is a working front-end prototype of a two-sided marketplace for wedding attire (kebaya, beskap, suits, gowns and traditional dress) in Indonesia:
 - **Shopper app (mobile):** couples and their families find attire that is actually free on their date and fits them, then rent or buy it with every fee shown upfront.
-- **Boutique dashboard (web):** boutiques manage availability, fittings, pick-ups, returns and deposit refunds in one place.
+- **Boutique dashboard (web, works on phones too):** boutiques manage availability, fittings, pick-ups, returns and deposit refunds in one place.
 
 Both sides share the same data. Place an order in the app, and it appears in the boutique's calendar at once.
 
@@ -54,6 +54,14 @@ Changes are saved in your browser's `localStorage`, and nothing is sent anywhere
 | ![Offline booking clash](docs/screens/12-offline-clash.png) | ![Return check](docs/screens/13-return-check.png) |
 
 ![Catalog](docs/screens/14-catalog.png)
+
+### The boutique dashboard on a phone
+
+Boutique owners often check bookings from their phone. The sidebar becomes a top bar with three short tabs, the calendar keeps garment names pinned while the dates scroll, and the order table scrolls inside its card.
+
+| | | |
+|---|---|---|
+| ![Calendar on a phone](docs/screens/15-mobile-calendar.png) | ![Orders on a phone](docs/screens/16-mobile-orders.png) | ![Catalog on a phone](docs/screens/17-mobile-catalog.png) |
 
 ## Visual language
 
