@@ -102,7 +102,7 @@ export function Home() {
       <section className="pad">
         <p className="hello">Halo, {profile.name}</p>
         <a className="event-card" href="#/app/profile" aria-label={`Acaramu: ${tgl(profile.eventDate, { day: true })} di ${profile.city}, ${days} hari lagi. Ubah di Profil.`}>
-          <img className="ev-couple" src={`${import.meta.env.BASE_URL}characters/couple-wedding.png`} alt="" width={89} height={156} />
+          <img className="ev-couple" src={`${import.meta.env.BASE_URL}characters/couple-wedding.webp`} alt="" width={263} height={520} />
           <span className="ev-label">Acaramu</span>
           <span className="ev-days"><b><CountUp text={String(days)} ms={1100} /></b> hari lagi</span>
           <span className="ev-date">{tgl(profile.eventDate, { day: true })}<br />{profile.city}</span>
@@ -253,7 +253,7 @@ export function Checkout({ id, size, mode }: { id: string; size: Size; mode: 're
   if (done) {
     return (
       <ShopperShell bare>
-        <div className="success pad"><span className="ok-ring"><Icon n="check" s={34} /></span><h1 className="onb-h sm">Pesanan dikonfirmasi</h1>
+        <div className="success pad"><img className="success-char" src={`${import.meta.env.BASE_URL}characters/sari-bouquet.webp`} alt="" width={210} height={520} /><h1 className="onb-h sm">Pesanan dikonfirmasi</h1>
           <p className="onb-p">{p.name} ukuran {size} sudah dikunci untuk {tgl(db.profile.eventDate)}. {boutique(p.boutiqueId).name} melihat pesananmu sekarang.</p>
           {mode === 'rent' && <div className="callout good"><Icon n="calendar" s={16} /><span>Fitting {tgl(w.fitting, { day: true })}. Kami ingatkan H-1.</span></div>}
           <a className="cta" href={`#/app/order/${done}`}>Lihat pesanan</a><a className="ghost" href="#/seller/calendar">Lihat dari sisi butik <Icon n="right" s={16} /></a></div>
@@ -290,7 +290,7 @@ export function Orders() {
   return (
     <ShopperShell tab="orders">
       <Top title="Pesanan" />
-      {mine.length === 0 ? <div className="empty-ap"><Icon n="bag" s={28} /><b>Belum ada pesanan</b><p className="small muted">Busana yang kamu sewa atau beli muncul di sini, lengkap dengan jadwal fitting dan pengembalian.</p><a className="cta" href="#/app/search">Cari busana</a></div> : (
+      {mine.length === 0 ? <div className="empty-ap"><img className="empty-char" src={`${import.meta.env.BASE_URL}characters/bima-wave.webp`} alt="" width={169} height={520} /><b>Belum ada pesanan</b><p className="small muted">Busana yang kamu sewa atau beli muncul di sini, lengkap dengan jadwal fitting dan pengembalian.</p><a className="cta" href="#/app/search">Cari busana</a></div> : (
         <div className="pad stack-sm">{mine.map((o) => { const p = db.products.find((x) => x.id === o.productId)!; return (
           <a key={o.id} className="order-row" href={`#/app/order/${o.id}`}><Garment p={p} size="thumb" /><div><b>{p.name}</b><span className="small muted">Ukuran {o.size} · {o.mode === 'rent' ? 'Sewa' : 'Beli'} · {tgl(o.eventDate, { year: false })}</span><span className="status-pill">{label(o)}</span></div><Icon n="right" s={16} /></a>); })}</div>)}
     </ShopperShell>

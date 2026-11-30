@@ -368,3 +368,6 @@ th.cal-item { display: flex; gap: 10px; align-items: center; } th.cal-item b { d
 .ghost { gap: 6px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cal th.cal-item { height: 52px; box-sizing: border-box; } .cal tr.grp-start th.cal-item { border-top: 2px solid var(--line); }
+
+/* Characters (ChatGPT set, Raka's cartoon style). */
+.ev-couple { width: 84px; } .success-char { height: 180px; width: auto; margin: 0 auto; animation: pop .5s var(--ease); } .empty-char { height: 150px; width: auto; }
