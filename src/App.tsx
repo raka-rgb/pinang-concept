@@ -9,8 +9,13 @@ function Landing() {
   return (
     <div className="landing">
       <header><span className="logo-mark">p</span><b>pinang</b></header>
-      <h1>Sewa dan beli busana pernikahan, <em>mulai dari tanggal acara.</em></h1>
-      <p className="lead">Concept project by Raka Ammarputra. Two sides of one marketplace that share the same data: try an order in the shopper app, then see it land in the boutique's calendar.</p>
+      <div className="landing-intro">
+        <div>
+          <h1>Sewa dan beli busana pernikahan, <em>mulai dari tanggal acara.</em></h1>
+          <p className="lead">Concept project by Raka Ammarputra. Two sides of one marketplace that share the same data: try an order in the shopper app, then see it land in the boutique's calendar.</p>
+        </div>
+        <figure className="scene-cast"><img className="landing-scene" src={`${import.meta.env.BASE_URL}characters/new-scene.webp`} alt="" width={1200} height={675} /><img className="scene-cast__pose" src={`${import.meta.env.BASE_URL}characters/new-pose.webp`} alt="" width={435} height={724} /></figure>
+      </div>
       <div className="land-cards">
         <a className="land-card" href="#/app/home"><Garment p={{ id: 'a', kind: 'kebaya', color: '#F3E9D8', accent: '#7A1F2B' }} /><div><b>Aplikasi pembeli</b><span>Mobile app · search by event date, size fit, rent or buy, deposit shown upfront</span></div></a>
         <a className="land-card" href="#/seller/calendar"><Garment p={{ id: 'b', kind: 'beskap', color: '#2B2524', accent: '#C9A96E' }} /><div><b>Dashboard butik</b><span>Web · availability calendar, offline bookings, fitting to return check and deposit refund</span></div></a>
