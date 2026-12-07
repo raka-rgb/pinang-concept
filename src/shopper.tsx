@@ -157,7 +157,8 @@ export function Search({ query }: { query: URLSearchParams }) {
   const items = useMemo(() => db.products
     .filter((p) => (cat === 'Semua' || p.category === cat) && (mode === 'Sewa' || p.buy) && (!max || p.rent <= max))
     .filter((p) => !q || `${p.name} ${p.tradition} ${p.category}`.toLowerCase().includes(q.toLowerCase()))
-    .filter((p) => !onlyFree || freeSizes(db, p, db.profile.eventDate).length > 0)
+    // Buying is not tied to the event date (PRD F11), so the date filter only applies to renting.
+    .filter((p) => mode === 'Beli' || !onlyFree || freeSizes(db, p, db.profile.eventDate).length > 0)
     .sort((a, b) => sort === 'murah' ? (mode === 'Beli' ? (a.buy ?? 0) - (b.buy ?? 0) : a.rent - b.rent) : sort === 'rating' ? b.rating - a.rating
       : Number(!!bestSize(db.profile.measurements, freeSizes(db, b, db.profile.eventDate))) - Number(!!bestSize(db.profile.measurements, freeSizes(db, a, db.profile.eventDate)))), [db, cat, mode, onlyFree, q, sort, max]);
   const hidden = db.products.filter((p) => (cat === 'Semua' || p.category === cat) && freeSizes(db, p, db.profile.eventDate).length === 0).length;
@@ -168,9 +169,9 @@ export function Search({ query }: { query: URLSearchParams }) {
         <label className="search-pill input"><Icon n="search" s={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nama, adat, atau jenis" aria-label="Cari" /></label>
         <div className="seg-pills full">{(['Sewa', 'Beli'] as const).map((m) => <button key={m} aria-pressed={mode === m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>{m}</button>)}</div>
         <div className="chips scroll-x">{(['Semua', ...CATS] as const).map((c) => <button key={c} className={`chip ${cat === c ? 'on' : ''}`} aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>)}</div>
-        <div className="filter-row"><label className="switch"><input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} /><span />Tersedia {tgl(db.profile.eventDate, { year: false, short: true })}</label>
+        <div className="filter-row">{mode === 'Sewa' ? <label className="switch"><input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} /><span />Tersedia {tgl(db.profile.eventDate, { year: false, short: true })}</label> : <span className="small muted">Beli tidak terikat tanggal acara</span>}
           <label className="sort">Urutkan<select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="cocok">Paling cocok</option><option value="murah">Termurah</option><option value="rating">Rating</option></select></label></div>
-        {onlyFree && hidden > 0 && <p className="small muted">{hidden} busana disembunyikan karena sudah dipesan di tanggalmu.</p>}
+        {mode === 'Sewa' && onlyFree && hidden > 0 && <p className="small muted">{hidden} busana disembunyikan karena sudah dipesan di tanggalmu.</p>}
       </div>
       {items.length === 0 ? <div className="empty-ap"><Icon n="search" s={28} /><b>Belum ada yang cocok</b><p className="small muted">Coba kategori lain, atau matikan filter tanggal untuk melihat semuanya.</p><button className="ghost" onClick={() => { setCat('Semua'); setOnlyFree(false); setQ(''); }}>Reset filter</button></div>
         : <div className="grid2 pad">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
