@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useState, type ReactNode } from 'react';
 import { seed, TODAY, type Booking, type Db, type Measurements, type Product, type Profile, type Size } from './data';
-import { deductionFor, rentalWindow, priceFor } from './logic';
+import { clashFor, deductionFor, isFree, rentalWindow, priceFor } from './logic';
 
 const KEY = 'pinang-demo-v1';
 
@@ -27,7 +27,9 @@ export function reducer(db: Db, a: Action): Db {
     case 'SET_MEASUREMENTS': return { ...db, seq, profile: { ...db.profile, measurements: a.m } };
     case 'TOGGLE_FAV': return { ...db, seq, favorites: db.favorites.includes(a.id) ? db.favorites.filter((f) => f !== a.id) : [...db.favorites, a.id] };
     case 'PLACE_ORDER': {
-      const p = db.products.find((x) => x.id === a.productId)!;
+      const p = db.products.find((x) => x.id === a.productId);
+      // BR-04: a rental is refused if that size is already booked around the event date. Buying is not tied to the date (BR-06).
+      if (!p || !p.sizes.includes(a.size) || (a.mode === 'buy' && !p.buy) || (a.mode === 'rent' && !isFree(db, p.id, a.size, db.profile.eventDate))) return db;
       const w = rentalWindow(db.profile.eventDate);
       const id = `o${seq}`;
       const price = priceFor(p, a.mode);
@@ -38,6 +40,9 @@ export function reducer(db: Db, a: Action): Db {
     case 'ADVANCE':
       return { ...db, seq, orders: db.orders.map((o) => (o.id === a.orderId ? { ...o, status: (o.mode === 'buy' && o.status === 'fitted' ? 'completed' : NEXT[o.status] ?? o.status) as typeof o.status } : o)) };
     case 'RETURN_CHECK': {
+      // BR-09: the return check happens only on a rental that has been picked up.
+      const ord = db.orders.find((o) => o.id === a.orderId);
+      if (!ord || ord.mode !== 'rent' || ord.status !== 'picked') return db;
       return { ...db, seq, orders: db.orders.map((o) => {
         if (o.id !== a.orderId) return o;
         const p = db.products.find((x) => x.id === o.productId)!;
@@ -45,8 +50,17 @@ export function reducer(db: Db, a: Action): Db {
         return { ...o, status: 'returned', condition: a.condition, deduction, refund: o.deposit - deduction };
       }) };
     }
-    case 'REFUND': return { ...db, seq, orders: db.orders.map((o) => (o.id === a.orderId ? { ...o, status: 'refunded' } : o)) };
-    case 'ADD_BOOKING': return { ...db, seq, bookings: [...db.bookings, { ...a.booking, id: `k${seq}` }] };
+    case 'REFUND': {
+      // BR-09: the deposit is refunded only after the return check.
+      if (db.orders.find((o) => o.id === a.orderId)?.status !== 'returned') return db;
+      return { ...db, seq, orders: db.orders.map((o) => (o.id === a.orderId ? { ...o, status: 'refunded' } : o)) };
+    }
+    case 'ADD_BOOKING': {
+      // BR-05: an offline booking is refused if it ends before it starts or clashes with another booking (laundry day included).
+      const b = a.booking;
+      if (b.end < b.start || clashFor(db, b.productId, b.size, b.start, b.end)) return db;
+      return { ...db, seq, bookings: [...db.bookings, { ...b, id: `k${seq}` }] };
+    }
     case 'REMOVE_BOOKING': return { ...db, seq, bookings: db.bookings.filter((b) => b.id !== a.id) };
     case 'ADD_PRODUCT': {
       const id = a.product.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + seq;

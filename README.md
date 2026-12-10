@@ -30,6 +30,21 @@ Wedding attire is expensive and usually worn once, so renting is common. Both si
 5. **One calendar for every channel.** The boutique's calendar holds app orders *and* offline bookings from WhatsApp or walk-ins. It keeps a laundry day after every return and refuses an offline booking that clashes.
 6. **A fair, visible return check.** The boutique records the condition (good, light stain or damaged) and any days late. The deduction is calculated, not negotiated, and the shopper sees the same breakdown.
 
+## Key decisions and trade-offs
+
+| Decision | What I chose not to do, and why | Trade-off I accepted |
+| --- | --- | --- |
+| Ask for the event date before showing anything | Browse-first is the marketplace default, but then shoppers fall for pieces that are already booked | One more step before the first product |
+| A fit label from four measurements | A full size quiz or AR try-on is more precise, but too much to ask before trust is earned | The label can be wrong for unusual cuts, so the fitting date stays in the timeline |
+| Deposit inside "what you pay now", refunded after return | Hiding the deposit until pick-up makes the price look lower, which is exactly the counter surprise I wanted to remove | The headline total looks higher than the rent |
+| Deductions from a fixed table, not set by staff | A free amount field is flexible, but deposits are what shoppers argue about most | Real damage varies; the boutique cannot charge more than the deposit in v1 |
+| One calendar that also takes WhatsApp and walk-in bookings | App-only booking is simpler, but boutiques would keep a second book and the calendar would lie | Owners must type offline bookings in, which is the riskiest assumption |
+| Garments drawn as SVG on one stage colour | Stock photos look richer, but would imply real boutiques and make pieces hard to compare | Less realistic; the illustration has to carry the category and colour |
+
+## Analysis and business rules
+
+The [analysis pack](docs/analysis.md) has the stakeholders and RACI, the as-is and to-be rental process, the order and availability lifecycles, the data model, ten business rules, user stories with acceptance criteria, a traceability matrix, and the known gaps (for example, a sold piece stays in the rental pool). Every business rule is an automated test (`npm test`). Writing them as tests showed three rules that were only guarded by disabled buttons; they are now enforced in the reducer.
+
 ## Try it
 
 | Side | Try this |
@@ -86,6 +101,8 @@ src/
 ```
 
 Availability and fees live in `logic.ts`, and both sides read them from there. That is why a piece can never look free in the app while it is booked in the boutique.
+
+The business rules are covered by `src/rules.test.ts` (Vitest). Run them with `npm test`.
 
 ## Run it
 
